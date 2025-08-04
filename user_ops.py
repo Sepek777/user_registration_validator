@@ -1,36 +1,41 @@
 import exceptions
 import file_io
 def add_user(users):
-    username = input("Enter username: ").strip().lower() # Normalize username to lowercase and strip whitespace
-    role = input("Enter role (admin/user/moderator): ").strip().lower() # Normalize role to lowercase and strip whitespace
     valid_roles = {'admin', 'user', 'moderator'}
-    try:
-        if role not in valid_roles:
-            raise exceptions.InvalidUserRoleError(role) # Raise custom exception if role is invalid
-    except exceptions.InvalidUserRoleError as e:
-        print(e)
-        return add_user(users) # Prompt user to try again if role is invalid
-    # Check for duplicate username and role
-    if any(u['username'] == username and u['role'] == role for u in users):
-        print(f"User '{username}' with role '{role}' already exists. Duplicate not added.")
-        return  # Return to main menu
-    user = {"username": username, "role": role}
-    users.append(user)
-    file_io.save_users_to_file(users)  # Save users to file after adding a new user
-    print(f"User '{username}' with role '{role}' added successfully.")
-    # Ask if the user wants to add another user
-    print("Do you want to add another user? (yes/no)")
+
     while True:
-        another = input().strip().lower()
-        if another not in ['yes', 'no']:
-            print("Invalid input. Please enter 'yes' or 'no'.") # if the input is not 'yes' or 'no', prompt the user again
-            continue
-        break
-    if another == 'yes':
-        return add_user(users)
-    else:
-        print("Returning to main menu.")
-        return  # Return to main menu
+        username = input("Enter username: ").strip().lower() #
+        role = input("Enter role (admin/user/moderator): ").strip().lower() 
+        try:
+            if role not in valid_roles:
+                raise exceptions.InvalidUserRoleError(role)  # Raise custom exception if role is invalid
+        except exceptions.InvalidUserRoleError as e:
+            print(e)
+            continue  # Prompt user to try again if role is invalid
+
+        if any(u['username'] == username and u['role'] == role for u in users):
+            print(f"User '{username}' with role '{role}' already exists. Duplicate not added.")
+        else:
+            user = {"username": username, "role": role}
+            users.append(user)
+            file_io.save_users_to_file(users)
+            print(f"User '{username}' with role '{role}' added successfully.")
+
+        # Ask to add another user
+        while True:
+            another = input("Do you want to add another user? (yes/no): ").strip().lower()
+            if another in ['yes', 'no']:
+                break
+            print("Invalid input. Please enter 'yes' or 'no'.")
+
+        if another == 'no':
+            print("Returning to main menu.")
+            break
+        else:
+            return add_user(users)
+        # if 'yes', loop continues
+
+
 def filter_by_role(users): # This function filters users by their role
     role = input("Enter role to filter by (admin/user/moderator): ").strip().lower()
     if role not in ['admin', 'user', 'moderator']:
