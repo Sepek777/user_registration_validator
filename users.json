@@ -1,0 +1,10 @@
+[
+    {
+        "username": "user",
+        "role": "admin"
+    },
+    {
+        "username": "user",
+        "role": "moderator"
+    }
+]
